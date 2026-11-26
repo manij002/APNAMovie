@@ -1,0 +1,1 @@
+English ApnaMovies PWA files. Upload all four files to the root of your GitHub Pages repository, replacing the previous versions. Then wait for GitHub Pages to rebuild and refresh the site.
