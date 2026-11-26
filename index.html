@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<title>ApnaMovies</title>
+<style>
+:root{--red:#e50914;--bg:#09090d;--panel:#191920;--muted:#b9b9c4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{height:66px;display:flex;align-items:center;gap:18px;padding:0 5%;background:#08080b;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:900;color:var(--red);white-space:nowrap}
+nav{display:flex;gap:16px;flex:1}nav a{color:#eee;text-decoration:none;font-size:14px}
+.actions{display:flex;gap:8px;align-items:center}button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;font-weight:bold}
+.login{background:#292932;color:white}.primary{background:var(--red);color:white}
+main{max-width:1200px;margin:auto;padding:0 18px}
+.hero{min-height:340px;margin:18px 0 24px;border-radius:15px;overflow:hidden;display:flex;align-items:end;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.05)),linear-gradient(110deg,#501018,#1d263d 55%,#09090d);padding:28px}
+.hero-content{max-width:600px}.eyebrow{color:#ffb6b9;font-size:13px}.hero h1{font-size:clamp(30px,5vw,52px);margin:8px 0}.hero p{line-height:1.8;color:#eee;max-width:550px}
+.searchrow{display:flex;gap:10px;margin:15px 0}input{background:#202029;border:1px solid #41414b;color:#fff;border-radius:8px;padding:13px;font-size:15px;width:100%}
+.filters{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}.filters button{background:#24242d;color:#fff;white-space:nowrap}.filters button.active{background:var(--red)}
+h2{font-size:20px;margin:18px 0 12px}.rowmovies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.movie{background:var(--panel);border-radius:10px;overflow:hidden;min-width:0;transition:.2s}.poster{height:210px;display:flex;align-items:end;padding:12px;background:linear-gradient(145deg,var(--c1),var(--c2));position:relative}
+.poster:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 65% 25%,rgba(255,255,255,.22),transparent 35%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 70%)}
+.poster span{position:relative;font-size:21px;font-weight:900;text-shadow:0 2px 5px #000}
+.details{padding:11px}.details strong{display:block;margin-bottom:6px}.details small{color:var(--muted);line-height:1.6;display:block;min-height:34px}.buttons{display:flex;gap:7px;margin-top:10px}.buttons button{flex:1;font-size:12px;padding:9px 5px}
+.fav{background:#34343e;color:#fff}.empty{color:var(--muted);padding:18px}
+footer{text-align:center;color:#888;padding:30px 15px;font-size:12px;line-height:1.8}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.dialog{width:min(440px,100%);background:#1a1a22;border:1px solid #383843;border-radius:14px;padding:20px}.dialog h2{margin-top:0}.dialog input{margin:7px 0}.dialog p{font-size:12px;color:var(--muted);line-height:1.6}.close{float:left;background:#333;color:white}.detailmodal .dialog{width:min(600px,100%)}
+@media(min-width:650px){.rowmovies{grid-template-columns:repeat(4,minmax(0,1fr))}.poster{height:260px}}
+@media(max-width:520px){nav{display:none}.hero{min-height:300px;padding:20px}.logo{font-size:22px}}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#09090d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+\n</head>
+<body>
+<header>
+ <div class="logo">ApnaMovies</div>
+ <nav><a href="#home">ہوم</a><a href="#catalog">فلمیں</a><a href="#favorites">پسندیدہ</a></nav>
+ <div class="actions"><button class="login" id="loginBtn">لاگ اِن</button></div>
+</header>
+<main id="home">
+ <section class="hero">
+  <div class="hero-content"><div class="eyebrow">آپ کی فلمی دنیا</div><h1>ہر کہانی، ایک نئی دنیا</h1>
+  <p>اپنی پسند کی فلمیں تلاش کریں، تفصیل دیکھیں اور دستیاب آفیشل ٹریلرز چلائیں۔</p>
+  <button class="primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">فلمیں دیکھیں ▶</button></div>
+ </section>
+ <div class="searchrow"><input id="search" placeholder="فلم یا کیٹیگری تلاش کریں..." aria-label="تلاش"></div>
+ <div class="filters" id="filters"><button class="active" data-cat="تمام">تمام</button><button data-cat="ایکشن">ایکشن</button><button data-cat="کامیڈی">کامیڈی</button><button data-cat="ڈرامہ">ڈرامہ</button><button data-cat="اینیمیشن">اینیمیشن</button><button data-cat="سائنس فکشن">سائنس فکشن</button></div>
+ <section id="catalog"><h2>آپ کے لیے منتخب</h2><div class="rowmovies" id="movies"></div></section>
+ <section id="favorites"><h2>❤️ آپ کی پسندیدہ فلمیں</h2><div class="rowmovies" id="favmovies"><div class="empty">ابھی کوئی فلم پسندیدہ میں شامل نہیں۔</div></div></section>
+</main>
+<footer>ApnaMovies © 2026<br>یہ ڈیمو ایپ ہے۔ فلموں کے پوسٹر نمونہ ڈیزائن ہیں اور بٹن آفیشل ٹریلر تلاش کرتے ہیں۔ مکمل فلمیں دکھانے کے لیے قانونی نشریاتی اجازت ضروری ہے۔</footer>
+
+<div class="modal" id="loginModal"><div class="dialog">
+ <button class="close" data-close="loginModal">بند کریں ✕</button><h2>ApnaMovies میں خوش آمدید</h2>
+ <p>ڈیمو لاگ اِن: اپنا نام اور ای میل درج کریں۔ یہ صرف اسی موبائل کے براؤزر میں نام محفوظ کرتا ہے؛ یہ محفوظ آن لائن اکاؤنٹ یا حقیقی پاس ورڈ سسٹم نہیں ہے۔</p>
+ <input id="userName" placeholder="آپ کا نام"><input id="userEmail" type="email" placeholder="ای میل (اختیاری)">
+ <button class="primary" id="saveLogin">جاری رکھیں</button><p id="loginMsg"></p>
+</div></div>
+<div class="modal detailmodal" id="detailModal"><div class="dialog">
+ <button class="close" data-close="detailModal">بند کریں ✕</button><h2 id="detailTitle"></h2><p id="detailDesc"></p><button class="primary" id="detailWatch">آفیشل ٹریلر تلاش کریں ▶</button>
+</div></div>
+<script>
+const films=[
+ {id:1,n:"ایکشن مشن",c:"ایکشن",d:"تیز رفتار ایکشن اور سنسنی سے بھرپور کہانی۔",q:"official action movie trailer",a:"#8e1827",b:"#15152b"},
+ {id:2,n:"ہنسی کا سفر",c:"کامیڈی",d:"خوشگوار وقت کے لیے مزاحیہ فلموں کے ٹریلرز۔",q:"official comedy movie trailer",a:"#a65b16",b:"#292044"},
+ {id:3,n:"دل کی کہانی",c:"ڈرامہ",d:"جذبات اور رشتوں پر مبنی ڈرامائی کہانیاں۔",q:"official drama movie trailer",a:"#315a78",b:"#171b35"},
+ {id:4,n:"جادوئی دنیا",c:"اینیمیشن",d:"بچوں اور خاندان کے لیے اینیمیشن ٹریلرز۔",q:"official animated family movie trailer",a:"#25766e",b:"#27204b"},
+ {id:5,n:"مستقبل کا سفر",c:"سائنس فکشن",d:"خلائی مہمات اور مستقبل کی دنیا۔",q:"official science fiction movie trailer",a:"#3a4d92",b:"#161626"},
+ {id:6,n:"شاندار مہم",c:"ایکشن",d:"ایڈونچر اور ایکشن کے دلچسپ مناظر۔",q:"official adventure movie trailer",a:"#8a4b24",b:"#20152a"},
+ {id:7,n:"فیملی ٹائم",c:"کامیڈی",d:"خاندان کے ساتھ دیکھنے کے لیے ٹریلرز۔",q:"official family movie trailer",a:"#9a6b23",b:"#322044"},
+ {id:8,n:"اردو سنیما",c:"ڈرامہ",d:"پاکستانی اردو فلموں کے آفیشل ٹریلرز۔",q:"Pakistani Urdu film official trailer",a:"#286344",b:"#151e2c"}
+];
+let cat="تمام",selected=null;let favs=JSON.parse(localStorage.getItem("apnaFavs")||"[]");
+const $=id=>document.getElementById(id);
+function render(){
+ let term=$("search").value.toLowerCase();
+ let list=films.filter(f=>(cat==="تمام"||f.c===cat)&&(f.n+" "+f.c+" "+f.d).toLowerCase().includes(term));
+ $("movies").innerHTML=list.length?list.map(card).join(""):'<div class="empty">کوئی فلم نہیں ملی۔</div>';
+ let fav=films.filter(f=>favs.includes(f.id));
+ $("favmovies").innerHTML=fav.length?fav.map(card).join(""):'<div class="empty">ابھی کوئی فلم پسندیدہ میں شامل نہیں۔</div>';
+}
+function card(f){return `<article class="movie"><div class="poster" style="--c1:${f.a};--c2:${f.b}"><span>🎬 ${f.n}</span></div><div class="details"><strong>${f.n}</strong><small>${f.c} · ${f.d}</small><div class="buttons"><button class="primary" onclick="showDetails(${f.id})">تفصیل</button><button class="fav" onclick="toggleFav(${f.id})">${favs.includes(f.id)?"♥ محفوظ":"♡ پسند"}</button></div></div></article>`}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem("apnaFavs",JSON.stringify(favs));render()}
+function showDetails(id){selected=films.find(f=>f.id===id);$("detailTitle").textContent=selected.n;$("detailDesc").textContent=selected.d+" زمرہ: "+selected.c;$("detailModal").classList.add("show")}
+$("detailWatch").onclick=()=>{if(selected)window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(selected.q)," _blank")};
+$("search").addEventListener("input",render);
+$("filters").onclick=e=>{if(e.target.dataset.cat){cat=e.target.dataset.cat;document.querySelectorAll(".filters button").forEach(b=>b.classList.toggle("active",b===e.target));render()}};
+$("loginBtn").onclick=()=>{$("loginModal").classList.add("show");let n=localStorage.getItem("apnaUser");if(n)$("userName").value=n};
+$("saveLogin").onclick=()=>{let n=$("userName").value.trim();if(!n){$("loginMsg").textContent="براہ کرم اپنا نام لکھیں۔";return}localStorage.setItem("apnaUser",n);$("loginBtn").textContent=n;$("loginMsg").textContent="آپ اس ڈیمو میں داخل ہو گئے ہیں۔";setTimeout(()=>$("loginModal").classList.remove("show"),900)};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("show"));
+render();let saved=localStorage.getItem("apnaUser");if(saved)$("loginBtn").textContent=saved;
+</script>
+</body></html>

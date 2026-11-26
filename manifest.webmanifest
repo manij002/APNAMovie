@@ -1,0 +1,15 @@
+{
+  "name": "ApnaMovies",
+  "short_name": "ApnaMovies",
+  "description": "ApnaMovies فلمی کیٹلاگ اور آفیشل ٹریلرز",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090d",
+  "theme_color": "#09090d",
+  "lang": "ur",
+  "dir": "rtl",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
